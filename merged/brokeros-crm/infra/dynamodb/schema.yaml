@@ -1,0 +1,107 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  CloudFormation template to create the single-table DynamoDB BrokerOS table
+  for the BrokerOS application. This table follows a single-table design with
+  PK/SK and a set of GSIs to support common access patterns (owner-scoped
+  queries, deal-scoped queries, document queries).
+
+Resources:
+  BrokerOSTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: BrokerOS
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: owner_id
+          AttributeType: S
+        - AttributeName: created_at
+          AttributeType: S
+        - AttributeName: stage_updated_at
+          AttributeType: S
+        - AttributeName: status_created_at
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      BillingMode: PAY_PER_REQUEST
+      GlobalSecondaryIndexes:
+        - IndexName: GSI_Owner_CreatedAt
+          KeySchema:
+            - AttributeName: owner_id
+              KeyType: HASH
+            - AttributeName: created_at
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: GSI_Owner_Stage
+          KeySchema:
+            - AttributeName: owner_id
+              KeyType: HASH
+            - AttributeName: stage_updated_at
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: GSI_Owner_Status
+          KeySchema:
+            - AttributeName: owner_id
+              KeyType: HASH
+            - AttributeName: status_created_at
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+Outputs:
+  TableName:
+    Description: DynamoDB table name for BrokerOS
+    Value: !Ref BrokerOSTable
+  TableArn:
+    Description: ARN of the BrokerOS table
+    Value: !GetAtt BrokerOSTable.Arn
+
+Notes: |
+  Recommended item patterns (PK / SK):
+
+  - User item
+    PK = USER#<user_id>
+    SK = METADATA
+    entity_type = "user"
+
+  - Party (client/supplier)
+    PK = OWNER#<owner_id>
+    SK = PARTY#<party_id>
+    entity_type = "party"
+
+  - Deal (root)
+    PK = DEAL#<deal_id>
+    SK = METADATA
+    entity_type = "deal"
+
+  - Deal-scoped items (documents, activities, payments, deliveries, supplier_quotes)
+    PK = DEAL#<deal_id>
+    SK = <ENTITY>#<entity_id>            # e.g. DOCUMENT#<document_id>
+    entity_type = "document" | "activity" | "payment" | ...
+
+  - Document items (line items)
+    PK = DEAL#<deal_id>
+    SK = DOCUMENT_ITEM#<document_id>#<line_id>
+
+  The template includes three GSIs to support common queries:
+  - GSI_Owner_CreatedAt: Query items owned by an owner sorted by created_at
+  - GSI_Owner_Stage: Query deals for an owner by stage (compose attribute stage_updated_at = "<stage>#<updated_at>")
+  - GSI_Owner_Status: Query documents by owner + status (compose attribute status_created_at = "<status>#<created_at>")
+
+  Timestamps should be stored as ISO-8601 UTC strings (YYYY-MM-DDTHH:MM:SSZ) so
+  that lexicographic sorting provides temporal ordering.
+
+  Money fields may be stored using DynamoDB Number type. In JavaScript/TypeScript
+  you should still use a decimal arithmetic library (e.g. decimal.js or
+  BigInt-based helpers) for calculations to avoid floating-point precision errors.
+
+  Local development: use DynamoDB Local (docker image amazon/dynamodb-local) and
+  deploy the table via CloudFormation (or convert the template to a local
+  create-table JSON if you prefer).
