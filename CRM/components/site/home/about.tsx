@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import SectionHeading from "@/components/site/section-heading"
 
 const facts = [
-  { value: "4", label: "platforms supported" },
+  { value: "4", label: "platforms planned" },
   { value: "1", label: "post, many places" },
   { value: "0", label: "copy-pasting" },
 ]
@@ -22,7 +22,7 @@ export default function About() {
         />
         <div>
           <SectionHeading eyebrow="About us">
-            Your complete <em>social media</em> &amp; <span>CRM solution</span>
+            Bringing <em>social media</em> &amp; <span>leads together</span>
           </SectionHeading>
           <div className="mt-8 grid grid-cols-3 gap-4">
             {facts.map((f) => (
@@ -33,9 +33,8 @@ export default function About() {
             ))}
           </div>
           <p className="mt-6 leading-relaxed text-slate-600">
-            SocialSync combines cross-platform publishing with a simple CRM. Whether you&apos;re a creator, a growing brand
-            or a business, you can plan content, publish it everywhere from one place, and keep track of the people who
-            reach out, all in one app.
+            SocialSync will combine cross-platform publishing with a simple CRM, so creators and small businesses can plan
+            content, publish it from one place and keep track of the people who reach out. It is in development now.
           </p>
           <Button className="mt-8 bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30" size="lg" asChild>
             <Link href="/about">More about us</Link>

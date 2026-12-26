@@ -12,6 +12,7 @@ const frequencies = [
   { value: "annually", label: "Annually", priceSuffix: "/year" },
 ]
 
+// Planned plans: nothing is on sale yet, so list only what we intend to build and support.
 const tiers = [
   {
     name: "Individual",
@@ -24,7 +25,6 @@ const tiers = [
       "30 scheduled posts per month",
       "Basic analytics & reporting",
       "UTM link builder",
-      "Email support",
     ],
     mostPopular: false,
   },
@@ -36,11 +36,10 @@ const tiers = [
     features: [
       "Up to 5 client workspaces",
       "Up to 10 social accounts",
-      "Unlimited scheduled posts",
+      "Higher scheduled post limit",
       "Campaign management",
       "Content calendar & variants",
       "Lead tracking & CRM",
-      "Priority support",
     ],
     mostPopular: true,
   },
@@ -57,7 +56,6 @@ const tiers = [
       "SEO & PPC tracking",
       "Influencer & affiliate management",
       "Tracking & attribution",
-      "Dedicated account manager",
     ],
     mostPopular: false,
   },
@@ -67,15 +65,12 @@ const tiers = [
     price: { monthly: "$149", annually: "$1,428" },
     description: "For agencies managing portfolios of clients at scale.",
     features: [
-      "Unlimited client workspaces",
-      "Unlimited social accounts",
+      "More than 15 client workspaces",
+      "More than 25 social accounts",
       "White-label reports",
       "Offline channel tracking",
       "Advanced automation rules",
       "Team roles & permissions",
-      "API access",
-      "24/7 priority support",
-      "Custom integrations",
     ],
     mostPopular: false,
   },
@@ -118,7 +113,7 @@ export default function PricingPlans() {
             <CardHeader>
               {tier.mostPopular && (
                 <div className="rounded-full bg-blue-500 px-3 py-1 text-center text-xs font-semibold leading-5 text-white absolute -top-3 right-6">
-                  Most Popular
+                  Best for freelancers
                 </div>
               )}
               <CardTitle>{tier.name}</CardTitle>
@@ -148,7 +143,7 @@ export default function PricingPlans() {
                 variant={tier.mostPopular ? "default" : "outline"}
                 asChild
               >
-                <Link href="/auth/register">Start free trial</Link>
+                <Link href="/contact">Join the pilot</Link>
               </Button>
             </CardFooter>
           </Card>

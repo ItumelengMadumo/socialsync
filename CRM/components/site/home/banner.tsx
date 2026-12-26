@@ -1,11 +1,11 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import TrialMenu from "@/components/layout/trial-menu"
+import PilotButton from "@/components/layout/pilot-button"
 
 const stats = [
-  { label: "Platforms", value: "4 in one go" },
-  { label: "Setup", value: "~5 minutes" },
+  { label: "Platforms", value: "4 planned" },
+  { label: "Status", value: "In development" },
   { label: "Pilot", value: "Free" },
 ]
 
@@ -37,17 +37,17 @@ export default function Banner() {
             ))}
           </div>
           <h1 className="mt-8 text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
-            Post once. Go live on <span className="text-blue-500">Instagram, Facebook, TikTok</span> and{" "}
+            One post for <span className="text-blue-500">Instagram, Facebook, TikTok</span> and{" "}
             <span className="text-green-500">YouTube</span>.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-slate-600">
-            SocialSync shapes your caption for each platform, publishes now or on schedule, and shows you exactly what went
-            live, with one click to retry anything that didn&apos;t.
+            We&apos;re building one place to write a post, shape it for each platform, schedule it and see what went live.
+            Join the free pilot to help decide what we build first.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <TrialMenu size="lg" align="start" className="bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30" />
+            <PilotButton size="lg" className="bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30" />
             <Button size="lg" variant="outline" asChild>
-              <Link href="/demo">View live demo</Link>
+              <Link href="/demo">View sample demo</Link>
             </Button>
           </div>
         </div>

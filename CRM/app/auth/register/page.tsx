@@ -3,7 +3,7 @@ import AuthForm from "@/components/auth/auth-form"
 
 export const metadata: Metadata = {
   title: "Register - SocialSync",
-  description: "Create your SocialSync account and start managing your social media presence.",
+  description: "Create a SocialSync pilot account. The product is in development.",
 }
 
 export default function RegisterPage() {

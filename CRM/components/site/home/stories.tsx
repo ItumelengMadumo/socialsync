@@ -33,12 +33,12 @@ export default function Stories() {
             </div>
           ))}
           <div className="flex h-72 flex-col justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 p-8 text-white">
-            <h4 className="text-2xl font-bold">Pilot spots open</h4>
+            <h4 className="text-2xl font-bold">Join the pilot</h4>
             <p className="mt-3 text-white/85">
-              We&apos;re onboarding a small group of South African creators for a free 4-week pilot.
+              We&apos;re looking for a small group of South African creators and businesses to test SocialSync for free.
             </p>
             <Button variant="secondary" className="mt-6 self-start" asChild>
-              <Link href="/auth/register">Join the pilot</Link>
+              <Link href="/contact">Ask for a place</Link>
             </Button>
           </div>
         </div>

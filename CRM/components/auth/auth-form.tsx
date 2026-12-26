@@ -23,17 +23,17 @@ export default function AuthForm({ mode }: AuthFormProps) {
   return (
     <Card className="w-full">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl">{isLogin ? "Sign in" : "Start your free trial"}</CardTitle>
+        <CardTitle className="text-2xl">{isLogin ? "Sign in" : "Create your pilot account"}</CardTitle>
         <CardDescription>
-          {isLogin ? "Log in to your SocialSync account" : "Create your account to start publishing in minutes"}
+          {isLogin ? "Log in to your SocialSync account" : "SocialSync is in development. Pilot accounts show sample data, and publishing is not available yet."}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <Button className="w-full" disabled={isLoading} onClick={handleContinue}>
-          {isLoading ? "Redirecting..." : isLogin ? "Continue to sign in" : "Create free account"}
+          {isLoading ? "Redirecting..." : isLogin ? "Continue to sign in" : "Create pilot account"}
         </Button>
         <Button variant="outline" className="w-full" asChild>
-          <Link href="/demo">View live demo</Link>
+          <Link href="/demo">View sample demo</Link>
         </Button>
       </CardContent>
       <CardFooter>
@@ -43,7 +43,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
             href={isLogin ? "/auth/register" : "/auth/login"}
             className="text-primary underline-offset-4 hover:underline"
           >
-            {isLogin ? "Start free trial" : "Log in"}
+            {isLogin ? "Create a pilot account" : "Log in"}
           </Link>
         </div>
       </CardFooter>

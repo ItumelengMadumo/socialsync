@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import UpcomingPosts from "@/components/dashboard/upcoming-posts"
 
 export const metadata: Metadata = {
-  title: "Live demo - SocialSync",
-  description: "Explore SocialSync with sample data. No account needed.",
+  title: "Sample demo - SocialSync",
+  description: "Preview the SocialSync design with sample data. No account needed.",
 }
 
 const targets = [
@@ -22,14 +22,14 @@ export default function DemoPage() {
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
       <div className="flex flex-col gap-4 rounded-lg border bg-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm">
-          <strong>Demo mode.</strong> Everything below is sample data. Sign up to publish for real.
+          <strong>Demo mode.</strong> This is a preview with sample data. Publishing is still in development.
         </p>
         <Button asChild>
-          <Link href="/auth/register">Start free trial</Link>
+          <Link href="/contact">Join the pilot</Link>
         </Button>
       </div>
 
-      <h1 className="text-3xl font-bold tracking-tight">Post once, go live everywhere</h1>
+      <h1 className="text-3xl font-bold tracking-tight">One post, every platform</h1>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -47,7 +47,7 @@ export default function DemoPage() {
                 </Badge>
               ))}
             </div>
-            <Button disabled>Publish (sign up to try)</Button>
+            <Button disabled>Publish (in development)</Button>
           </CardContent>
         </Card>
 
