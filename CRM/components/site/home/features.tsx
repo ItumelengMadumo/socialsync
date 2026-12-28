@@ -1,27 +1,26 @@
+// The planned workflow. Keep this wording in the future tense until each step works.
 const steps = [
   {
     title: "Connect accounts",
-    text: "Link Instagram, a Facebook Page, TikTok and YouTube once. We keep the connections safe and tell you when one needs reconnecting.",
+    text: "You'll link Instagram, a Facebook Page, TikTok and YouTube once, and hear from us when one needs reconnecting.",
   },
   {
     title: "Create content",
-    text: "Write one caption and add your photo or video. Each platform gets its own tab, preview and plain-language checks.",
+    text: "You'll write one caption and add a photo or video, then adjust and preview it for each platform.",
   },
   {
     title: "Schedule & publish",
-    text: "Post now or pick a time. Your post goes out on every platform you chose, with no copy-pasting between apps.",
+    text: "You'll post now or pick a time, with no copy-pasting between apps.",
   },
   {
     title: "Track & grow",
-    text: "See Live, Publishing or Failed per platform, open the live post, and retry a failed one in a click.",
+    text: "You'll see what went live on each platform and retry anything that failed.",
   },
 ]
 
 const rings = [
-  { value: 4, max: 4, label: "Platforms per post", display: "4" },
+  { value: 4, max: 4, label: "Platforms planned", display: "4" },
   { value: 1, max: 1, label: "Caption to write", display: "1" },
-  { value: 5, max: 10, label: "Minutes to set up", display: "5" },
-  { value: 100, max: 100, label: "Status visibility", display: "100%" },
 ]
 
 function Ring({ value, max, label, display }: (typeof rings)[number]) {
@@ -57,6 +56,7 @@ export default function Features() {
   return (
     <section id="features" className="scroll-mt-20 bg-white py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 className="mb-10 text-center text-3xl font-bold text-slate-900">How it will work</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
             <div
@@ -72,7 +72,7 @@ export default function Features() {
             </div>
           ))}
         </div>
-        <div className="mt-16 grid grid-cols-2 gap-8 lg:grid-cols-4">
+        <div className="mx-auto mt-16 grid max-w-md grid-cols-2 gap-8">
           {rings.map((ring) => (
             <Ring key={ring.label} {...ring} />
           ))}

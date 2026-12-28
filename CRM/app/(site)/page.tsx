@@ -7,9 +7,9 @@ import Stories from "@/components/site/home/stories"
 import ContactSection from "@/components/site/home/contact-section"
 
 export const metadata: Metadata = {
-  title: "SocialSync - Post once, go live everywhere",
+  title: "SocialSync - One post for every platform",
   description:
-    "Publish to Instagram, Facebook, TikTok and YouTube in one go, with captions shaped for each platform, scheduling and clear publish status.",
+    "We're building one place to write, schedule and publish to Instagram, Facebook, TikTok and YouTube. Join the free pilot.",
 }
 
 export default function Home() {

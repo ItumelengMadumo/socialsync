@@ -28,7 +28,7 @@ export default function RootLayout({
 
 export const metadata: Metadata = {
   title: "SocialSync",
-  description: "Post once, go live on Instagram, Facebook, TikTok, YouTube, X and more.",
+  description: "One post for Instagram, Facebook, TikTok, YouTube and more. Now in development, with pilot places open.",
   appleWebApp: { capable: true, title: "SocialSync", statusBarStyle: "default" },
 }
 

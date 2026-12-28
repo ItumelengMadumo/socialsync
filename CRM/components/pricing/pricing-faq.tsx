@@ -6,42 +6,32 @@ const faqs = [
   {
     question: "What is SocialSync?",
     answer:
-      "SocialSync is an all-in-one social media management platform that allows you to create, schedule, and publish content across multiple social media platforms. It helps individuals and businesses maintain a consistent online presence and save time on their social media management.",
+      "SocialSync is a social media management tool in development. The aim is to let creators and small businesses write, schedule and publish posts to several platforms from one place, and keep track of leads.",
   },
   {
-    question: "How many social media accounts can I connect?",
+    question: "Can I use it to publish posts today?",
     answer:
-      "The number of social media accounts you can connect depends on your plan. Our Starter plan allows up to 3 accounts, Professional plan up to 10 accounts, and Business plan up to 25 accounts. If you need more, please contact us for custom enterprise solutions.",
+      "Not yet. Publishing, scheduling and account connections are still being built. The demo shows the design with sample data.",
   },
   {
-    question: "Can I schedule posts in advance?",
+    question: "How does the pilot work?",
     answer:
-      "Yes! You can schedule posts in advance on all of our plans. Our content calendar allows you to plan and visualize your social media strategy days, weeks, or even months ahead of time.",
+      "The pilot is free. Send us a message on the contact page and we'll get in touch about places and timing.",
   },
   {
-    question: "Do you offer a free trial?",
+    question: "Which platforms will you support?",
     answer:
-      "Yes, we offer a 14-day free trial for all our plans. No credit card required. You can try out all the features before deciding which plan is right for you.",
+      "We're planning for Instagram, Facebook, TikTok and YouTube. Each platform has to approve our access first, so they may arrive at different times.",
   },
   {
-    question: "Can I switch plans later?",
+    question: "Are the prices final?",
     answer:
-      "You can upgrade or downgrade your plan at any time. If you upgrade, the new pricing will be prorated for the remainder of your billing cycle. If you downgrade, the new pricing will take effect at the start of your next billing cycle.",
+      "No. They show what we expect to charge after the pilot, and both prices and features may change. Nothing is on sale yet.",
   },
   {
-    question: "What platforms do you support?",
+    question: "Will I be charged after the pilot?",
     answer:
-      "We currently support Facebook, Twitter, Instagram, LinkedIn, YouTube, TikTok, Pinterest, and more. We're constantly adding support for new platforms based on user demand.",
-  },
-  {
-    question: "Is there a limit to how many posts I can schedule?",
-    answer:
-      "The Starter plan limits you to 30 scheduled posts per month. The Professional and Business plans include unlimited scheduled posts.",
-  },
-  {
-    question: "How do I cancel my subscription?",
-    answer:
-      "You can cancel your subscription at any time from your account settings. Once canceled, you'll still have access to your plan until the end of your current billing cycle.",
+      "No. We don't take payment details for the pilot, and you would have to choose a paid plan yourself.",
   },
 ]
 
@@ -68,7 +58,7 @@ export default function PricingFaq() {
         <p className="text-muted-foreground">Still have questions? We're here to help.</p>
         <div className="mt-3">
           <a href="/contact" className="text-blue-500 hover:text-blue-600 font-medium">
-            Contact our support team →
+            Contact us →
           </a>
         </div>
       </div>

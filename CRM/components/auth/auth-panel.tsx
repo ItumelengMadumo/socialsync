@@ -41,12 +41,12 @@ export default function AuthPanel({ mode }: { mode: "signIn" | "signUp" }) {
     <div className="w-full max-w-md">
       <div className="mb-6 text-center">
         <h1 className="text-2xl font-bold text-slate-900">
-          {mode === "signIn" ? "Welcome back" : "Start your free trial"}
+          {mode === "signIn" ? "Welcome back" : "Create your pilot account"}
         </h1>
         <p className="mt-2 text-sm text-slate-600">
           {mode === "signIn"
             ? "Log in to your SocialSync account."
-            : "Create your account and publish your first post in minutes."}
+            : "SocialSync is in development. You can plan and save posts, but publishing is not available yet."}
         </p>
       </div>
       <div className="socialsync-auth rounded-2xl border border-slate-200 bg-white shadow-lg">
@@ -59,7 +59,7 @@ export default function AuthPanel({ mode }: { mode: "signIn" | "signUp" }) {
       <p className="mt-6 text-center text-sm text-slate-600">
         Just looking?{" "}
         <Link href="/demo" className="font-medium text-blue-500 hover:underline">
-          View the live demo
+          View the sample demo
         </Link>
       </p>
     </div>
