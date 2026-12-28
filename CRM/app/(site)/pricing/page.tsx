@@ -5,7 +5,7 @@ import type { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Pricing - SocialSync",
-  description: "Choose the perfect plan for your social media management needs.",
+  description: "The SocialSync pilot is free. See the plans we expect to offer after it.",
 }
 
 export default function PricingPage() {

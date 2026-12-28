@@ -6,7 +6,7 @@ import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import TrialMenu from "@/components/layout/trial-menu"
+import PilotButton from "@/components/layout/pilot-button"
 import { SITE_NAV } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
@@ -60,7 +60,7 @@ export default function SiteHeader() {
           <Button variant="ghost" asChild>
             <Link href="/auth/login">Log in</Link>
           </Button>
-          <TrialMenu className="bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30" />
+          <PilotButton className="bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30" />
         </div>
 
         <button
@@ -98,7 +98,7 @@ export default function SiteHeader() {
                 Log in
               </Link>
             </Button>
-            <TrialMenu className="w-full" align="center" />
+            <PilotButton className="w-full" onClick={() => setOpen(false)} />
           </div>
         </div>
       )}

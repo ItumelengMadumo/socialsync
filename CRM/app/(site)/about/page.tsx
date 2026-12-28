@@ -17,13 +17,13 @@ export default function AboutPage() {
       <section className="bg-gradient-to-br from-slate-900 to-slate-800 py-16">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <h2 className="text-3xl font-bold text-white">Want to try it with your own content?</h2>
-          <p className="mt-4 text-white/80">Join the free pilot, or have a look around the demo first.</p>
+          <p className="mt-4 text-white/80">Ask for a place in the free pilot, or look at the sample demo first.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Button size="lg" className="bg-gradient-to-br from-blue-500 to-blue-600" asChild>
-              <Link href="/auth/register">Start free trial</Link>
+              <Link href="/contact">Join the pilot</Link>
             </Button>
             <Button size="lg" variant="secondary" asChild>
-              <Link href="/demo">View live demo</Link>
+              <Link href="/demo">View sample demo</Link>
             </Button>
           </div>
         </div>

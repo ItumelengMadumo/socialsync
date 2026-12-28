@@ -10,8 +10,8 @@ export default function AboutHero() {
             Helping creators <em>post once</em> and <span>show up everywhere</span>
           </SectionHeading>
           <p className="mt-6 text-lg leading-8 text-slate-600">
-            SocialSync is built by Geekyysolutions in South Africa. We make publishing to Instagram, Facebook, TikTok and
-            YouTube as simple as writing one post, so creators and small businesses can spend their time on the content
+            SocialSync is built by Geekyysolutions in South Africa. We&apos;re working to make publishing to Instagram, Facebook,
+            TikTok and YouTube as simple as writing one post, so creators and small businesses can spend their time on the content
             instead of the copy-pasting.
           </p>
         </div>

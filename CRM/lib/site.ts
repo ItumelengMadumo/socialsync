@@ -1,7 +1,7 @@
 // Public website content that changes often. Replace the placeholders before launch.
 export const SITE = {
   name: "SocialSync",
-  tagline: "Post once. Go live on Instagram, Facebook, TikTok and YouTube.",
+  tagline: "One post for Instagram, Facebook, TikTok and YouTube. Now in development.",
   email: "hello@geekysolutions.co.za", // TODO: confirm the public contact address
   phone: "", // TODO: add a public phone number, or leave empty to hide it
   location: "South Africa",

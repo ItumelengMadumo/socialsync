@@ -26,5 +26,5 @@ export default function RootLayout({
 
 export const metadata = {
   title: "SocialSync",
-  description: "Post once, go live on Instagram, Facebook, TikTok and YouTube.",
+  description: "One post for Instagram, Facebook, TikTok and YouTube. Now in development, with pilot places open.",
 }
