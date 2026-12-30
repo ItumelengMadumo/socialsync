@@ -10,9 +10,10 @@ interface PlatformPreviewProps {
   caption: string
   hashtags: string
   contentType: ContentType
+  mediaPreview?: string
 }
 
-export default function PlatformPreview({ platform, caption, hashtags, contentType }: PlatformPreviewProps) {
+export default function PlatformPreview({ platform, caption, hashtags, contentType, mediaPreview }: PlatformPreviewProps) {
   const { user } = useCurrentUser()
   const getIcon = () => <PlatformIcon id={platform} className="h-5 w-5" />
 
@@ -36,10 +37,17 @@ export default function PlatformPreview({ platform, caption, hashtags, contentTy
 
       {/* Media placeholder */}
       {(contentType === "image" || contentType.includes("video")) && (
-        <div className="bg-slate-100 rounded-lg mb-3 aspect-square flex items-center justify-center">
-          <span className="text-sm text-muted-foreground">
-            {contentType.includes("video") ? "Video" : "Image"} Preview
-          </span>
+        <div className="bg-slate-100 rounded-lg mb-3 aspect-square max-w-md overflow-hidden flex items-center justify-center">
+          {!mediaPreview ? (
+            <span className="text-sm text-muted-foreground">
+              {contentType.includes("video") ? "Video" : "Image"} Preview
+            </span>
+          ) : contentType.includes("video") ? (
+            <video src={mediaPreview} className="h-full w-full object-contain" muted playsInline controls />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={mediaPreview} alt="" className="h-full w-full object-contain" />
+          )}
         </div>
       )}
 

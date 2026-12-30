@@ -1,4 +1,5 @@
 import { createRepository, type BaseItem } from "./repository"
+import type { ContentKind } from "@/lib/platforms"
 import type { ContentStatus, MediaType } from "@/lib/types"
 
 export interface ContentRecord extends BaseItem {
@@ -7,6 +8,8 @@ export interface ContentRecord extends BaseItem {
   captionMaster: string
   mediaUrl?: string | null
   mediaType?: MediaType | null
+  /** What the user picked in Compose. Older posts only have mediaType. */
+  contentKind?: ContentKind | null
   hashtags?: string | null
   link?: string | null
   status: ContentStatus

@@ -11,14 +11,15 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useWorkspace } from "@/lib/workspace-context"
-import { usePosts } from "@/lib/posts"
+import { requestPublish, usePosts } from "@/lib/posts"
+import { platformLabel } from "@/lib/platforms"
 import PageHeader from "@/components/dashboard/page-header"
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Check, CheckCircle2, Megaphone } from "lucide-react"
+import { Check, CheckCircle2, Megaphone, TriangleAlert } from "lucide-react"
 
-const STEPS = ["Type", "Platforms", "Write", "Review", "Saved"]
+const STEPS = ["Type", "Platforms", "Write", "Review", "Done"]
 
 export type ContentType = "short-video" | "image" | "text" | "long-video" | "link"
 
@@ -33,6 +34,14 @@ export interface PostData {
   scheduleDate?: Date
   isScheduled: boolean
   campaignId?: string
+}
+
+type Outcome = "draft" | "scheduled" | "publishing"
+
+const OUTCOME_TITLE: Record<Outcome, string> = {
+  draft: "Draft saved",
+  scheduled: "Post scheduled",
+  publishing: "Posting now",
 }
 
 const MEDIA_TYPE: Record<ContentType, "image" | "video" | "text" | "link"> = {
@@ -62,6 +71,9 @@ function ComposeView() {
   const [campaigns, setCampaigns] = useState<{ id: string; name: string }[]>([])
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState("")
+  const [outcome, setOutcome] = useState<Outcome>("draft")
+  // Set when the post was saved but couldn't be queued, with the reason.
+  const [queueError, setQueueError] = useState("")
   const [postData, setPostData] = useState<PostData>({
     contentType: "image",
     platforms: [],
@@ -96,12 +108,13 @@ function ComposeView() {
     setStep(4)
   }
 
-  // Saves the post and one variant per platform. Publishing to the platforms switches on once
-  // accounts are connected through Upload-Post; until then posts are saved as drafts or scheduled.
-  const handleValidationConfirm = async () => {
+  // Saves the post and one variant per platform, then (unless it's a draft) queues it to go out now
+  // or at the scheduled time.
+  const handleValidationConfirm = async (asDraft: boolean) => {
     if (!workspace || !workspaceLoaded) return
     setSaving(true)
     setSaveError("")
+    setQueueError("")
     try {
       const mediaUrl = postData.media ? await uploadMedia(postData.media) : null
       const scheduledAt = postData.isScheduled && postData.scheduleDate ? postData.scheduleDate.toISOString() : null
@@ -115,8 +128,8 @@ function ComposeView() {
           hashtags: postData.hashtags || null,
           link: postData.link || null,
           mediaType: MEDIA_TYPE[postData.contentType],
+          contentKind: postData.contentType,
           mediaUrl,
-          scheduledAt,
         }),
       })
       if (!contentRes.ok) throw new Error((await contentRes.json().catch(() => ({}))).error || "Could not save the post")
@@ -128,10 +141,18 @@ function ComposeView() {
         body: JSON.stringify({
           platforms: postData.platforms,
           overrides: postData.platformOverrides,
-          markReady: Boolean(scheduledAt),
         }),
       })
       if (!variantsRes.ok) throw new Error("The post was saved, but its platform versions were not")
+
+      if (asDraft) {
+        setOutcome("draft")
+      } else {
+        // The post is safely saved by now, so a problem here leaves a draft rather than losing work.
+        const problem = await requestPublish(content.id, scheduledAt)
+        setQueueError(problem ?? "")
+        setOutcome(problem ? "draft" : scheduledAt ? "scheduled" : "publishing")
+      }
       reloadPosts()
       setStep(5)
     } catch (error) {
@@ -249,12 +270,21 @@ function ComposeView() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-green-600" />
-                {postData.isScheduled ? "Post saved and scheduled" : "Draft saved"}
+                {queueError ? (
+                  <TriangleAlert className="h-5 w-5 text-amber-600" />
+                ) : (
+                  <CheckCircle2 className="h-5 w-5 text-green-600" />
+                )}
+                {queueError ? "Saved as a draft, but not sent" : OUTCOME_TITLE[outcome]}
               </CardTitle>
               <CardDescription>
-                It&apos;s in your Posts list and on your timeline. Posts go out to{" "}
-                {postData.platforms.join(", ")} once those accounts are connected under Social accounts.
+                {queueError
+                  ? `${queueError} Then post it from your Posts list.`
+                  : outcome === "publishing"
+                    ? `It's on its way to ${postData.platforms.map(platformLabel).join(" and ")}. This usually takes a minute or two; your Posts list shows when it's live.`
+                    : outcome === "scheduled"
+                      ? `It goes out to ${postData.platforms.map(platformLabel).join(" and ")} on ${postData.scheduleDate?.toLocaleString()}. You can cancel it from your Posts list.`
+                      : "Post it from your Posts list whenever you're ready."}
               </CardDescription>
             </CardHeader>
             <CardFooter className="flex flex-wrap gap-3">

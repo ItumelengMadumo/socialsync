@@ -8,7 +8,10 @@ export interface PostVariant {
   platform: string
   caption: string
   title?: string | null
+  /** pending = not queued, ready = queued or sending. */
   status: "pending" | "ready" | "published" | "failed"
+  postUrl?: string | null
+  errorMsg?: string | null
 }
 
 export interface Post {
@@ -26,12 +29,13 @@ export interface Post {
   variants: PostVariant[]
 }
 
-export type PostView = "draft" | "scheduled" | "published"
+export type PostView = "draft" | "scheduled" | "published" | "failed"
 
-/** Which tab a post belongs in: published once anything went live, scheduled once it has a time. */
+/** Which tab a post belongs in. A post that went live anywhere is published, even if one platform failed. */
 export function postView(post: Post): PostView {
   if (post.status === "published" || post.variants.some((v) => v.status === "published")) return "published"
-  if (post.scheduledAt) return "scheduled"
+  if (post.variants.some((v) => v.status === "ready")) return "scheduled"
+  if (post.variants.some((v) => v.status === "failed")) return "failed"
   return "draft"
 }
 
@@ -40,8 +44,14 @@ export type PlatformState = "Draft" | "Scheduled" | "Publishing" | "Live" | "Fai
 export function platformState(post: Post, variant: PostVariant): PlatformState {
   if (variant.status === "published") return "Live"
   if (variant.status === "failed") return "Failed"
-  if (post.scheduledAt) return variant.status === "ready" ? "Publishing" : "Scheduled"
+  if (variant.status === "ready") {
+    return post.scheduledAt && new Date(post.scheduledAt) > new Date() ? "Scheduled" : "Publishing"
+  }
   return "Draft"
+}
+
+export function isPublishing(post: Post) {
+  return post.variants.some((v) => platformState(post, v) === "Publishing")
 }
 
 export interface SocialAccount {
@@ -50,6 +60,10 @@ export interface SocialAccount {
   accountName: string
   accountType: string
   isConnected: boolean
+  needsReconnect?: boolean
+  /** Facebook only: Pages this login can post to, and the chosen one. */
+  pages?: { id: string; name: string }[] | null
+  pageId?: string | null
   lastSyncAt?: string | null
 }
 
@@ -105,6 +119,18 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
     reloadAccounts()
   }, [reloadPosts, reloadAccounts])
 
+  // Results arrive from the publisher in the background, so keep looking while a post is due or sending.
+  const nextDue = posts
+    .filter((p) => p.variants.some((v) => v.status === "ready"))
+    .reduce((soonest, p) => Math.min(soonest, new Date(p.scheduledAt ?? 0).getTime()), Infinity)
+  useEffect(() => {
+    if (nextDue === Infinity) return
+    const timer = setInterval(() => {
+      if (Date.now() >= nextDue) reloadPosts()
+    }, 8_000)
+    return () => clearInterval(timer)
+  }, [nextDue, reloadPosts])
+
   return (
     <DashboardDataContext.Provider
       value={{ posts, postsLoading, postsError, reloadPosts, accounts, reloadAccounts }}
@@ -118,6 +144,30 @@ function useDashboardData() {
   const context = useContext(DashboardDataContext)
   if (!context) throw new Error("Dashboard data hooks must be used within a DashboardDataProvider")
   return context
+}
+
+/** Posts now, or at `scheduledAt`. Returns a message to show if it couldn't be queued. */
+export async function requestPublish(postId: string, scheduledAt: string | null = null): Promise<string | null> {
+  return postAction(postId, "POST", { scheduledAt })
+}
+
+/** Turns a scheduled post back into a draft. Returns a message to show if it's too late. */
+export async function cancelScheduled(postId: string): Promise<string | null> {
+  return postAction(postId, "DELETE")
+}
+
+async function postAction(postId: string, method: string, body?: unknown) {
+  try {
+    const res = await fetch(`/api/content/${postId}/publish`, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    if (res.ok) return null
+    return ((await res.json().catch(() => ({}))) as { error?: string }).error || "That didn't work. Please try again."
+  } catch {
+    return "You seem to be offline. Check your connection and try again."
+  }
 }
 
 /** Posts in the current workspace, newest first. */

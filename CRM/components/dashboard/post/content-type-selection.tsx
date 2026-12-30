@@ -25,7 +25,7 @@ const contentTypes = [
     name: "Image Post",
     description: "Share photos across Instagram, Facebook, Twitter, LinkedIn",
     icon: ImageIcon,
-    duration: "Single or carousel",
+    duration: "One photo",
     color: "text-blue-600",
     bgColor: "bg-blue-50 hover:bg-blue-100",
   },

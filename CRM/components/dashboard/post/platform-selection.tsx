@@ -5,7 +5,7 @@ import { Check, TriangleAlert } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import PlatformIcon from "@/components/platform-icon"
-import { SOCIAL_PLATFORMS, type SocialPlatform } from "@/lib/platforms"
+import { SOCIAL_PLATFORMS, isPublishable, type SocialPlatform } from "@/lib/platforms"
 import type { ContentType } from "@/app/dashboard/compose/page"
 import { cn } from "@/lib/utils"
 
@@ -58,9 +58,9 @@ export default function PlatformSelection({ contentType, initialSelected = [], o
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold text-slate-900">{platform.label}</span>
           <span className="block truncate text-xs text-slate-500">{platform.capabilities.join(" · ")}</span>
-          {enabled && platform.warning && (
+          {enabled && !isPublishable(platform.id) && (
             <span className="mt-1 flex items-center gap-1 text-xs text-amber-700">
-              <TriangleAlert className="h-3 w-3" /> Paid add-on
+              <TriangleAlert className="h-3 w-3" /> Drafts only for now
             </span>
           )}
         </span>

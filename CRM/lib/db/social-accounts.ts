@@ -12,6 +12,11 @@ export interface SocialAccountRecord extends BaseItem {
   followers: number
   isConnected: boolean
   lastSyncAt?: string | null
+  /** The platform's login expired; the user has to connect again. */
+  needsReconnect?: boolean
+  /** Facebook only: the Pages this login can post to, and the one posts go to. */
+  pages?: { id: string; name: string }[] | null
+  pageId?: string | null
 }
 
 const repo = createRepository<SocialAccountRecord>("SocialAccounts")
@@ -36,6 +41,19 @@ export async function listSocialAccountsByWorkspace(workspaceId: string) {
   return repo.listByGsi1(workspaceId)
 }
 
-export async function findConnectedBusinessAccount(platform: string, accounts: SocialAccountRecord[]) {
-  return accounts.find((a) => a.platform === platform && a.isConnected && a.accountType === "business") ?? null
+// One account per platform per workspace, so repeated syncs update the same row.
+function accountId(workspaceId: string, platform: string) {
+  return `${workspaceId}#${platform}`
+}
+
+export async function getAccountForPlatform(workspaceId: string, platform: string) {
+  return repo.get(accountId(workspaceId, platform))
+}
+
+export async function saveAccountForPlatform(
+  data: Omit<SocialAccountRecord, "id" | "createdAt" | "updatedAt">,
+) {
+  const id = accountId(data.workspaceId, data.platform)
+  if (await repo.get(id)) return repo.update(id, data)
+  return repo.create({ ...data, id }, { gsi1pk: data.workspaceId })
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { getUrl } from "aws-amplify/storage"
 import { format, formatDistanceToNow } from "date-fns"
-import { ChevronDown, FileText, Heart, MessageCircle, Share2 } from "lucide-react"
+import { ChevronDown, ExternalLink, FileText, Heart, MessageCircle, Share2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -12,7 +12,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import PlatformIcon from "@/components/platform-icon"
 import { anyEngagementAvailable } from "@/lib/engagement"
 import { platformLabel } from "@/lib/platforms"
-import { platformState, postView, type PlatformState, type Post } from "@/lib/posts"
+import PostActions from "@/components/dashboard/posts/post-actions"
+import { isPublishing, platformState, postView, type PlatformState, type Post } from "@/lib/posts"
 import { cn } from "@/lib/utils"
 
 const STATE_STYLES: Record<PlatformState, string> = {
@@ -23,7 +24,7 @@ const STATE_STYLES: Record<PlatformState, string> = {
   Failed: "bg-red-50 text-red-700 border-red-200",
 }
 
-const VIEW_LABEL = { draft: "Draft", scheduled: "Scheduled", published: "Published" } as const
+const VIEW_LABEL = { draft: "Draft", scheduled: "Scheduled", published: "Published", failed: "Failed" } as const
 
 /** Resolves a media-bucket path (from Compose) to a short-lived URL; full URLs pass through. */
 function useMediaUrl(path?: string | null) {
@@ -57,8 +58,10 @@ export default function PostCard({ post }: { post: Post }) {
               {VIEW_LABEL[view]}
             </Badge>
             {view === "scheduled"
-              ? `Goes out ${format(new Date(when), "EEE d MMM, HH:mm")}`
-              : `${view === "draft" ? "Saved" : "Posted"} ${formatDistanceToNow(new Date(when), { addSuffix: true })}`}
+              ? isPublishing(post)
+                ? "Going out now"
+                : `Goes out ${format(new Date(when), "EEE d MMM, HH:mm")}`
+              : `${view === "draft" ? "Saved" : view === "failed" ? "Tried" : "Posted"} ${formatDistanceToNow(new Date(when), { addSuffix: true })}`}
           </div>
         </div>
 
@@ -84,21 +87,43 @@ export default function PostCard({ post }: { post: Post }) {
           <div className="flex flex-wrap gap-2">
             {post.variants.map((v) => {
               const state = platformState(post, v)
-              return (
-                <span
-                  key={v.id}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
-                    STATE_STYLES[state],
-                  )}
-                >
+              const className = cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                STATE_STYLES[state],
+              )
+              const label = (
+                <>
                   <PlatformIcon id={v.platform} className="h-3 w-3" />
                   {platformLabel(v.platform)} · {state}
+                </>
+              )
+              return v.postUrl?.startsWith("https://") ? (
+                <a
+                  key={v.id}
+                  href={v.postUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(className, "hover:underline")}
+                >
+                  {label} <ExternalLink className="h-3 w-3" />
+                </a>
+              ) : (
+                <span key={v.id} className={className}>
+                  {label}
                 </span>
               )
             })}
           </div>
         )}
+        {post.variants
+          .filter((v) => v.status === "failed" && v.errorMsg)
+          .map((v) => (
+            <p key={v.id} className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+              <span className="font-medium">{platformLabel(v.platform)}:</span> {v.errorMsg}
+            </p>
+          ))}
+
+        <PostActions post={post} />
 
         <Collapsible>
           <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-sm text-slate-500">

@@ -163,6 +163,18 @@ Digital-Mareting-Agency/
 
 ---
 
+## 📤 Publishing to Facebook and Instagram
+
+Posts go out through [Upload-Post](https://docs.upload-post.com), which holds the platform logins.
+
+1. Create an Upload-Post account and API key.
+2. In Amplify, add `UPLOAD_POST_API_KEY` as an environment variable on the branch, then redeploy. The build passes it to the website and to the publisher function.
+3. In SocialSync, open **Social accounts**, connect Facebook or Instagram, and choose the Facebook Page.
+
+How it works: posting or scheduling puts one job per platform in the `Distributions` table. The `publisher` function (`CRM/amplify/functions/publisher`) runs every minute, sends what is due and writes back Live or Failed. The logic is in `CRM/lib/publishing`; the top of `CRM/tests/publishing.test.ts` says how to run its tests.
+
+---
+
 ## 📄 License
 
 This project is private and proprietary.

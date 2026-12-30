@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto"
-import { DeleteCommand, GetCommand, PutCommand, QueryCommand, ScanCommand } from "@aws-sdk/lib-dynamodb"
+import { DeleteCommand, GetCommand, PutCommand, QueryCommand, ScanCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb"
 import { ddb, tableName } from "./client"
 
 export interface BaseItem {
@@ -58,6 +58,41 @@ export function createRepository<T extends BaseItem>(entity: string, options: Re
     return updated
   }
 
+  /**
+   * Atomically moves an item to a new status, only if it is still in one of the `from` statuses.
+   * Returns null when it isn't, i.e. another request or worker run got there first.
+   */
+  async function transition(
+    id: string,
+    from: string[],
+    patch: Partial<T> & { status: string },
+  ): Promise<T | null> {
+    const fields = Object.entries({ ...patch, updatedAt: new Date().toISOString() }).filter(([, v]) => v !== undefined)
+    try {
+      const res = await ddb.send(
+        new UpdateCommand({
+          TableName: table,
+          Key: { id },
+          UpdateExpression: `SET ${fields.map((_, i) => `#f${i} = :v${i}`).join(", ")}`,
+          ConditionExpression: `#status IN (${from.map((_, i) => `:from${i}`).join(", ")})`,
+          ExpressionAttributeNames: {
+            "#status": "status",
+            ...Object.fromEntries(fields.map(([k], i) => [`#f${i}`, k])),
+          },
+          ExpressionAttributeValues: {
+            ...Object.fromEntries(fields.map(([, v], i) => [`:v${i}`, v])),
+            ...Object.fromEntries(from.map((s, i) => [`:from${i}`, s])),
+          },
+          ReturnValues: "ALL_NEW",
+        }),
+      )
+      return res.Attributes as T
+    } catch (error) {
+      if ((error as Error).name === "ConditionalCheckFailedException") return null
+      throw error
+    }
+  }
+
   async function remove(id: string): Promise<void> {
     await ddb.send(new DeleteCommand({ TableName: table, Key: { id } }))
   }
@@ -93,5 +128,5 @@ export function createRepository<T extends BaseItem>(entity: string, options: Re
     return (res.Items as T[]) ?? []
   }
 
-  return { table, get, create, update, remove, listByGsi1, listByGsi2, listAll }
+  return { table, get, create, update, transition, remove, listByGsi1, listByGsi2, listAll }
 }

@@ -7,13 +7,16 @@
     "dev": "next dev",
     "lint": "eslint .",
     "start": "next start",
-    "db:create-tables": "tsx scripts/create-tables.ts"
+    "db:create-tables": "tsx scripts/create-tables.ts",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@aws-amplify/adapter-nextjs": "^1.8.1",
     "@aws-amplify/ui-react": "^6.15.7",
     "@aws-sdk/client-dynamodb": "^3.699.0",
+    "@aws-sdk/client-s3": "^3.1199.0",
     "@aws-sdk/lib-dynamodb": "^3.699.0",
+    "@aws-sdk/s3-request-presigner": "^3.1199.0",
     "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-accordion": "1.2.2",
     "@radix-ui/react-alert-dialog": "1.1.4",

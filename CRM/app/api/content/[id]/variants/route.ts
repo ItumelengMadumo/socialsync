@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { withResourceAuth } from "@/lib/auth-helpers"
-import { getContent, updateContent } from "@/lib/db/content"
+import { getContent } from "@/lib/db/content"
 import { createVariant, listVariantsByContent } from "@/lib/db/variants"
 import { generateVariantCaption, getRecommendedFormat } from "@/lib/tracking"
 
@@ -8,10 +8,9 @@ import { generateVariantCaption, getRecommendedFormat } from "@/lib/tracking"
 export const POST = withResourceAuth<{ id: string }>(
   async ({ id }) => (await getContent(id))?.workspaceId ?? null,
   async (req, { params }) => {
-    const { platforms, overrides = {}, markReady = true } = (await req.json()) as {
+    const { platforms, overrides = {} } = (await req.json()) as {
       platforms?: string[]
       overrides?: Record<string, { caption?: string; title?: string }>
-      markReady?: boolean
     }
     if (!platforms?.length) {
       return NextResponse.json({ error: "platforms array is required" }, { status: 400 })
@@ -33,9 +32,6 @@ export const POST = withResourceAuth<{ id: string }>(
         }),
       ),
     )
-
-    // Drafts stay drafts; anything queued to go out becomes "ready".
-    if (markReady) await updateContent(content.id, { status: "ready" })
 
     return NextResponse.json(variants, { status: 201 })
   },

@@ -40,6 +40,20 @@ export async function getCurrentUser() {
   return { id: user.id, email: user.email }
 }
 
+/** The signed-in user's Cognito identity id, which names their own folder in the media bucket. */
+export async function getIdentityId(): Promise<string | null> {
+  return runWithAmplifyServerContext({
+    nextServerContext: { cookies },
+    operation: async (contextSpec) => {
+      try {
+        return (await fetchAuthSession(contextSpec)).identityId ?? null
+      } catch {
+        return null
+      }
+    },
+  })
+}
+
 export async function requireWorkspaceAccess(workspaceId: string, minRole?: MemberRole) {
   const user = await getCurrentUser()
   const membership = await getMembership(workspaceId, user.id)

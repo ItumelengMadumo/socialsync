@@ -47,7 +47,7 @@ export const SOCIAL_PLATFORMS: SocialPlatform[] = [
     maxCaption: 2200,
     contentKinds: ["short-video", "image"],
     needsMedia: true,
-    capabilities: ["Reels", "Photos", "Carousels"],
+    capabilities: ["Reels", "Photos"],
     setupNote: "Needs a Creator or Business account (free to switch in the app).",
   },
   {
@@ -175,6 +175,13 @@ export function getPlatform(id: string): SocialPlatform | undefined {
 
 export function platformLabel(id: string) {
   return getPlatform(id)?.label ?? id.replace(/_/g, " ")
+}
+
+/** Platforms SocialSync can connect and post to today. The rest can be drafted but not sent. */
+const PUBLISHABLE: ReadonlySet<string> = new Set<SocialPlatformId>(["facebook", "instagram"])
+
+export function isPublishable(id: string) {
+  return PUBLISHABLE.has(id)
 }
 
 export function platformsFor(kind: ContentKind) {

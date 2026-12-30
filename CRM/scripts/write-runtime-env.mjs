@@ -13,7 +13,7 @@ if (existsSync("amplify_outputs.json")) {
   console.warn("amplify_outputs.json not found; the backend phase did not run")
 }
 
-for (const key of ["SITE_LEADS_WORKSPACE_ID", "CRON_SECRET"]) {
+for (const key of ["SITE_LEADS_WORKSPACE_ID", "UPLOAD_POST_API_KEY"]) {
   if (process.env[key]) lines.push(`${key}=${process.env[key]}`)
 }
 

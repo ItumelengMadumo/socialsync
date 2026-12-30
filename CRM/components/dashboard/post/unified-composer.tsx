@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { format } from "date-fns"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -10,8 +10,9 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Switch } from "@/components/ui/switch"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertCircle, Upload, Calendar, Clock } from "lucide-react"
+import { AlertCircle, Calendar, Clock } from "lucide-react"
 import type { ContentType, PostData } from "@/app/dashboard/compose/page"
+import MediaPicker from "./media-picker"
 import PlatformPreview from "./platform-preview"
 import PlatformIcon from "@/components/platform-icon"
 import { getPlatform, platformLabel } from "@/lib/platforms"
@@ -36,6 +37,13 @@ export default function UnifiedComposer({
   const [hashtags, setHashtags] = useState(initialData.hashtags)
   const [link, setLink] = useState(initialData.link || "")
   const [media, setMedia] = useState<File | undefined>(initialData.media)
+  const [mediaPreview, setMediaPreview] = useState<string>()
+  useEffect(() => {
+    if (!media) return setMediaPreview(undefined)
+    const url = URL.createObjectURL(media)
+    setMediaPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [media])
   const [isScheduled, setIsScheduled] = useState(initialData.isScheduled)
   // Local date and time from the pickers; combined into a Date (sent to the API as UTC).
   const [scheduleDay, setScheduleDay] = useState(
@@ -57,7 +65,8 @@ export default function UnifiedComposer({
 
   for (const p of platforms) {
     const rules = getPlatform(p)
-    if (rules && caption.length > rules.maxCaption) {
+    const length = (platformOverrides[p]?.caption || caption).length + (hashtags ? hashtags.length + 2 : 0)
+    if (rules && length > rules.maxCaption) {
       warnings.push(`Caption will be shortened for ${rules.label} (${rules.maxCaption.toLocaleString()} character limit)`)
     }
   }
@@ -114,17 +123,7 @@ export default function UnifiedComposer({
               <Label>
                 Upload {contentType.includes("video") ? "Video" : "Image"} <span className="text-red-500">*</span>
               </Label>
-              <div className="border-2 border-dashed rounded-lg p-8 text-center hover:bg-accent/50 transition-colors cursor-pointer">
-                <Upload className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
-                <p className="text-sm font-medium mb-1">
-                  {media ? media.name : `Click to upload ${contentType.includes("video") ? "video" : "image"}`}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {contentType === "short-video" && "Vertical video (9:16) recommended, 15s - 3min"}
-                  {contentType === "long-video" && "Landscape video (16:9) recommended, 3min+"}
-                  {contentType === "image" && "JPG, PNG, or GIF up to 10MB"}
-                </p>
-              </div>
+              <MediaPicker contentType={contentType} media={media} preview={mediaPreview} onChange={setMedia} />
             </div>
           )}
 
@@ -181,7 +180,7 @@ export default function UnifiedComposer({
             <div className="flex items-center justify-between">
               <div>
                 <Label htmlFor="schedule">Schedule for later</Label>
-                <p className="text-xs text-muted-foreground">Post at optimal time across all platforms</p>
+                <p className="text-xs text-muted-foreground">Goes out at this time, in your own time zone</p>
               </div>
               <Switch id="schedule" checked={isScheduled} onCheckedChange={setIsScheduled} />
             </div>
@@ -229,6 +228,7 @@ export default function UnifiedComposer({
                   caption={platformOverrides[platform]?.caption || caption}
                   hashtags={hashtags}
                   contentType={contentType}
+                  mediaPreview={mediaPreview}
                 />
               </TabsContent>
             ))}
@@ -250,13 +250,13 @@ export default function UnifiedComposer({
           Back
         </Button>
         <div className="flex gap-2">
-          <Button variant="outline">Save Draft</Button>
           <Button
             onClick={handleSubmit}
             disabled={
               !caption ||
               ((contentType === "image" || contentType.includes("video")) && !media) ||
-              (contentType === "link" && !link)
+              (contentType === "link" && !link) ||
+              (isScheduled && (!scheduleDate || scheduleDate.getTime() < Date.now()))
             }
           >
             Continue to Review

@@ -29,10 +29,16 @@ const TABS: { value: PostView; label: string; emptyTitle: string; emptyText: str
     emptyText: "Turn on 'Schedule for later' in Compose to queue a post.",
   },
   {
+    value: "failed",
+    label: "Failed",
+    emptyTitle: "Nothing has failed",
+    emptyText: "If a platform turns a post down, it shows here with the reason and a retry button.",
+  },
+  {
     value: "published",
     label: "Published",
     emptyTitle: "Nothing published yet",
-    emptyText: "Live posts show here with their likes and comments.",
+    emptyText: "Posts show here once they're live.",
   },
 ]
 
@@ -129,7 +135,7 @@ function PostsView() {
       </div>
 
       <Tabs defaultValue="draft">
-        <TabsList className="w-full justify-start sm:w-auto">
+        <TabsList className="w-full justify-start overflow-x-auto sm:w-auto">
           {TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value} className="flex-1 sm:flex-none">
               {tab.label}
